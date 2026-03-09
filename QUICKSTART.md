@@ -1,8 +1,8 @@
-# 🚀 Guia de Início Rápido
+# 🚀 Quick Start Guide
 
-## ⚙️ Configuração Inicial
+## ⚙️ Initial Setup
 
-Verifique se o arquivo `src/main/resources/application.yml` existe e contém:
+Verify that the `src/main/resources/application.yml` file exists and contains:
 
 ```yaml
 spring:
@@ -23,45 +23,44 @@ services:
 
 ---
 
-## ⚠️ Problema: "No compiler is provided"
+## ⚠️ Problem: "No compiler is provided"
 
-Você está usando **JRE** ao invés de **JDK**. 
+You are using **JRE** instead of **JDK**. Quick Solution: Use your IDE
 
-### Solução Rápida: Use sua IDE
+IntelliJ IDEA:
+1. Open the `gateway` project in IntelliJ
+2. Right-click on `GatewayApplication.java`
+3. Click on **Run 'GatewayApplication'**
 
-#### IntelliJ IDEA:
-1. Abra o projeto `gateway` no IntelliJ
-2. Clique com botão direito em `GatewayApplication.java`
-3. Clique em **Run 'GatewayApplication'**
+Eclipse:
 
-#### Eclipse:
-1. Abra o projeto `gateway` no Eclipse
-2. Clique com botão direito em `GatewayApplication.java`
-3. Clique em **Run As → Java Application**
+1. Open the `gateway` project in Eclipse
+2. Right-click on `GatewayApplication.java`
+3. Click on **Run As → Java Application**
 
 ---
 
-## ✅ Como Testar
+## How to Test
 
-### 1. Iniciar Backend (porta 8081)
+### 1. Start Backend (port 8081)
 ```bash
 cd help-pet-back-g8
 ./mvnw spring-boot:run
 ```
 
 ### 2. Iniciar Gateway (porta 8080)
-No IntelliJ/Eclipse, rode `GatewayApplication.java`
+In IntelliJ/Eclipse, run `GatewayApplication.java`
 
-Você verá:
+You will see:
 ```
 Starting GatewayApplication...
 Tomcat started on port 8080
 Started GatewayApplication in X seconds
 ```
 
-### 3. Testar no Postman
+### 3. Test in Postman
 
-#### Criar Usuário (Público)
+#### Create User (Public)
 ```
 POST http://localhost:8080/api/v1/users
 
@@ -85,9 +84,9 @@ Body (JSON):
 }
 ```
 
-**Copie o token da resposta!**
+**Copy the token From the response!**
 
-#### Listar Usuários (Protegido)
+#### List Users (Protected)
 ```
 GET http://localhost:8080/api/v1/users
 
@@ -97,8 +96,7 @@ Authorization: Bearer SEU_TOKEN_AQUI
 
 ---
 
-## 📁 Estrutura Final
-
+## Final Structure
 ```
 gateway/
 ├── pom.xml
@@ -112,43 +110,43 @@ gateway/
     └── JwtProvider.java
 ```
 
-**Total: 6 arquivos Java + 1 configuração** - Clean & Simple! ✨
+**Total: 6 Java files + 1 configuration file** - Clean & Simple!
 
 ---
 
-## 🎯 O que o Gateway faz
+##  What the Gateway does
 
-1. **Recebe requisição** do cliente (porta 8080)
-2. **Valida JWT** (se necessário)
-3. **Roteia** para backend (porta 8081) usando RestClient
-4. **Retorna** resposta ao cliente
+1. **Receives request** from the client (port 8080)
+2. **Validates JWT** (if necessary)
+3. **Routes** to the backend (port 8081) using RestClient
+4. **Returns** a response to the client
 
-**Endpoints Públicos:**
-- POST /api/v1/users (criar usuário)
+**Public Endpoints:**
+- POST /api/v1/users (create user)
 - POST /api/v1/users/login (login)
 
-**Endpoints Protegidos:**
-- Todos os outros (precisam de token JWT)
+**Protected Endpoints:**
+- All others (require JWT token)
 
 ---
 
-## 🐛 Troubleshooting
+##  Troubleshooting
 
-### Erro: "Could not resolve placeholder 'jwt.secret'"
-**Causa:** Arquivo `application.yml` vazio ou inexistente
-**Solução:** Verifique se o arquivo contém as configurações JWT (veja seção "Configuração Inicial")
+### Error: "Could not resolve placeholder 'jwt.secret'"
+**Cause:** Empty or missing `application.yml` file
+**Solution:** Verify that the file contains the JWT settings (see section "Initial Configuration"
 
-### Gateway não inicia
-- Verifique se porta 8080 está livre
-- Verifique se JDK 25 está instalado
-- Verifique se `application.yml` está configurado
+### Gateway does not start
+- Check if port 8080 is free
+- Check if JDK 25 is installed
+- Check if `application.yml` is configured
 
 ### 401 Unauthorized
-- Verifique se o token está correto
-- Verifique se o header é: `Authorization: Bearer TOKEN`
+- Check if the token is correct
+- Check if the header is: `Authorization: Bearer TOKEN`
 
 ### Connection refused
-- Verifique se o backend está rodando na porta 8081
+- Check if the backend is running on port 8081
 
 
 

@@ -1,15 +1,18 @@
 spring:
   application:
-    name: help-pet-gateway
+    name: ${SPRING_APPLICATION_NAME:help-pet-gateway}
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 jwt:
-  secret: 5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437
-  expiration: 86400000
+  secret: ${JWT_SECRET:5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437}
+  expiration: ${JWT_EXPIRATION:86400000}
 
 services:
   backend:
-    url: http://localhost:8081
+    url: ${BACKEND_SERVICE_URL:http://localhost:8081}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:4200}
 

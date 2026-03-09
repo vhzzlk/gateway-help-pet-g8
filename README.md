@@ -1,4 +1,4 @@
-# 🐾 Help Pet Gateway
+# Help Pet Gateway
 
 API Gateway for Help Pet microservices architecture with JWT authentication.
 
@@ -22,11 +22,19 @@ API Gateway for Help Pet microservices architecture with JWT authentication.
 
 1. Open project in IntelliJ IDEA or Eclipse
 
-2. Run `GatewayApplication.java`
+2. **Configure environment variables**:
+   ```bash
+   cp .env.example .env
+   # Edit .env with your configuration
+   ```
+
+3. Run `GatewayApplication.java`
 
 Gateway will start on **http://localhost:8080**
 
-## 📡 Architecture
+> ⚠️ **Security Note**: Make sure to configure proper environment variables before running in production.
+
+## Architecture
 
 ```
 Client → Gateway (8080) → Backend (8081)
@@ -36,7 +44,7 @@ Client → Gateway (8080) → Backend (8081)
         Route /api/v1/** → Backend
 ```
 
-## 🔧 How It Works
+## How It Works
 
 ### RouteConfig
 Uses `RestClient` to proxy all requests to the backend:
@@ -54,7 +62,7 @@ Uses `RestClient` to proxy all requests to the backend:
 - Protected: All other /api/v1/** endpoints
 - Stateless sessions (JWT only)
 
-## 🔐 Endpoints
+##  Endpoints
 
 ### Public (No JWT required)
 - `POST /api/v1/users` - Create user
@@ -72,7 +80,7 @@ Uses `RestClient` to proxy all requests to the backend:
 - `PUT /api/v1/pets/{id}` - Update pet
 - `DELETE /api/v1/pets/{id}` - Delete pet
 
-## 🧪 Testing
+##  Testing
 
 ### 1. Create User
 ```bash
@@ -80,9 +88,9 @@ POST http://localhost:8080/api/v1/users
 Content-Type: application/json
 
 {
-  "name": "João Silva",
-  "email": "joao@example.com",
-  "cpf": "12345678900",
+  "name": "Fiama Brenda",
+  "email": "fiama@email.com",
+  "cpf": "56796479810",
   "password": "senha123"
 }
 ```
@@ -93,7 +101,7 @@ POST http://localhost:8080/api/v1/users/login
 Content-Type: application/json
 
 {
-  "email": "joao@example.com",
+  "email": "fiama@email.com",
   "password": "senha123"
 }
 ```
@@ -102,8 +110,8 @@ Response:
 ```json
 {
   "token": "eyJhbGc...",
-  "email": "joao@example.com",
-  "name": "João Silva"
+  "email": "fiama@email.com",
+  "name": "Fiama Brenda"
 }
 ```
 
@@ -113,7 +121,7 @@ GET http://localhost:8080/api/v1/users
 Authorization: Bearer eyJhbGc...
 ```
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 gateway/
@@ -126,7 +134,7 @@ gateway/
 └── GatewayApplication.java    # Main application
 ```
 
-## 🔧 Configuration (application.yml)
+## Configuration (application.yml)
 
 ```yaml
 server:
@@ -141,7 +149,7 @@ services:
     url: http://localhost:8081
 ```
 
-## 📝 License
+## License
 
 MIT License - Help Pet Team © 2026
 
