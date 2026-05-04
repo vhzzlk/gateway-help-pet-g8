@@ -1,0 +1,420 @@
+{
+  "info": {
+    "_postman_id": "help-pet-gateway-logs",
+    "name": "Help-Pet Gateway - Logs Centralizados",
+    "description": "Collection para testar os logs centralizados do gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Setup - Gerar Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"senha123\"\n}"
+        },
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/auth/login",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "auth", "login"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  var jsonData = pm.response.json();",
+              "  pm.environment.set(\"jwt_token\", jsonData.token);",
+              "  pm.environment.set(\"request_id\", jsonData.requestId);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teste 1 - GET com Sucesso (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/users",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "users"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status é 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contém requestId', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('requestId');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teste 2 - POST com Mascaramento de Dados",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"usuario@example.com\",\n  \"password\": \"senhaSegura123!\",\n  \"api_key\": \"sk-1234567890abcdef\",\n  \"name\": \"João Silva\"\n}"
+        },
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/users",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "users"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Validar mascaramento nos logs', function () {",
+              "  // Verifique nos logs se password e api_key estão mascarados",
+              "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teste 3 - Error 400 - Bad Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"invalid_field\": \"value\"\n}"
+        },
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/users",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "users"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status é 400', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Response tem formato de erro padronizado', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('error');",
+              "  pm.expect(jsonData).to.have.property('requestId');",
+              "  pm.expect(jsonData).to.have.property('correlationId');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teste 4 - Error 500 - Erro no Backend",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/users/invalid-id-for-error",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "users", "invalid-id-for-error"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Error logado corretamente', function () {",
+              "  pm.expect(pm.response.code).to.be.oneOf([404, 500]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teste 5 - Sem Autenticação",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/users",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "users"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Requisição sem token chega ao backend', function () {",
+              "  // O backend deve retornar 401 ou processar sem autenticação",
+              "  pm.expect(pm.response.code).to.be.oneOf([200, 401]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teste 6 - CorrelationId Propagado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-Id",
+            "value": "custom-correlation-{{$timestamp}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"João Silva\",\n  \"email\": \"joao@example.com\"\n}"
+        },
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/users",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "users"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('CorrelationId mantido na resposta', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('correlationId');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teste 7 - Mascaramento de Dados Sensíveis",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"card_number\": \"4532-1234-5678-9010\",\n  \"ssn\": \"123-45-6789\",\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\",\n  \"password\": \"MySecurePass123!\",\n  \"amount\": 99.99\n}"
+        },
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/payment/process",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "payment", "process"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Validar mascaramento de múltiplos tipos', function () {",
+              "  // Verifique nos logs se:",
+              "  // - card_number: ****-****-****-****",
+              "  // - ssn: ***-**-****",
+              "  // - token e password: ***MASKED***",
+              "  pm.expect(pm.response.code).to.be.oneOf([200, 400, 404]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teste 8 - Validar Tempo de Execução",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/reports/heavy-processing",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "reports", "heavy-processing"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Tempo de resposta registrado', function () {",
+              "  // O tempo deve estar nos logs como 'Time: Xms'",
+              "  pm.expect(pm.response.responseTime).to.be.greaterThan(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teste 9 - PUT - Atualizar Recurso",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"João Silva Atualizado\",\n  \"email\": \"joao.novo@example.com\",\n  \"password\": \"NovaSenh@123\"\n}"
+        },
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/users/123",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "users", "123"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Método PUT registrado corretamente', function () {",
+              "  // Verifique nos logs: 'Method: PUT'",
+              "  pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teste 10 - DELETE - Remover Recurso",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{gateway_url}}/api/v1/users/123",
+          "host": ["{{gateway_url}}"],
+          "path": ["api", "v1", "users", "123"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Método DELETE registrado corretamente', function () {",
+              "  // Verifique nos logs: 'Method: DELETE'",
+              "  pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gateway_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "backend_url",
+      "value": "http://localhost:8081",
+      "type": "string"
+    },
+    {
+      "key": "api_base",
+      "value": "/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "request_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
+

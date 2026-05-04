@@ -2,7 +2,6 @@ package com.helppet.gateway.logging.exception;
 
 import com.helppet.gateway.logging.util.LoggingUtil;
 import com.helppet.gateway.logging.util.MdcUtil;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -23,11 +22,9 @@ import java.util.Map;
 @ControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-    private final ObjectMapper objectMapper;
     private final String environment;
 
-    public GlobalExceptionHandler(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
+    public GlobalExceptionHandler() {
         this.environment = System.getenv().getOrDefault("APP_ENVIRONMENT", "dev");
     }
 
